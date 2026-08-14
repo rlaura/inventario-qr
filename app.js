@@ -1,0 +1,676 @@
+let db;
+
+let lugarActual = null;
+
+
+// -----------------------------
+// ABRIR BASE DE DATOS
+// -----------------------------
+
+const request = indexedDB.open("InventarioQR", 1);
+
+
+request.onupgradeneeded = function(event) {
+
+    db = event.target.result;
+
+    const lugares = db.createObjectStore(
+        "lugares",
+        {
+            keyPath: "id",
+            autoIncrement: true
+        }
+    );
+
+    lugares.createIndex(
+        "codigo",
+        "codigo",
+        {
+            unique: true
+        }
+    );
+
+
+    const elementos = db.createObjectStore(
+        "elementos",
+        {
+            keyPath: "id",
+            autoIncrement: true
+        }
+    );
+
+    elementos.createIndex(
+        "lugarId",
+        "lugarId",
+        {
+            unique: false
+        }
+    );
+
+};
+
+
+request.onsuccess = function(event) {
+
+    db = event.target.result;
+
+    cargarLugares();
+
+};
+
+
+request.onerror = function(event) {
+
+    console.error(
+        "Error al abrir la base:",
+        event
+    );
+
+};
+
+
+
+// -----------------------------
+// PANTALLAS
+// -----------------------------
+
+const pantallaInicio =
+    document.getElementById("pantallaInicio");
+
+const pantallaNuevoLugar =
+    document.getElementById("pantallaNuevoLugar");
+
+const pantallaLugar =
+    document.getElementById("pantallaLugar");
+
+
+function mostrarPantalla(pantalla) {
+
+    pantallaInicio.classList.add("oculto");
+    pantallaNuevoLugar.classList.add("oculto");
+    pantallaLugar.classList.add("oculto");
+
+    pantalla.classList.remove("oculto");
+
+}
+
+
+
+// -----------------------------
+// BOTONES
+// -----------------------------
+
+document
+    .getElementById("btnNuevoLugar")
+    .addEventListener("click", function() {
+
+        mostrarPantalla(
+            pantallaNuevoLugar
+        );
+
+    });
+
+
+document
+    .getElementById("btnCancelarLugar")
+    .addEventListener("click", function() {
+
+        mostrarPantalla(
+            pantallaInicio
+        );
+
+    });
+
+
+document
+    .getElementById("btnVolver")
+    .addEventListener("click", function() {
+
+        lugarActual = null;
+
+        cargarLugares();
+
+        mostrarPantalla(
+            pantallaInicio
+        );
+
+    });
+
+
+
+// -----------------------------
+// GUARDAR LUGAR
+// -----------------------------
+
+document
+    .getElementById("btnGuardarLugar")
+    .addEventListener("click", guardarLugar);
+
+
+function guardarLugar() {
+
+    const codigo =
+        document
+        .getElementById("codigoLugar")
+        .value
+        .trim();
+
+    const nombre =
+        document
+        .getElementById("nombreLugar")
+        .value
+        .trim();
+
+    const ubicacion =
+        document
+        .getElementById("ubicacionLugar")
+        .value
+        .trim();
+
+    const notas =
+        document
+        .getElementById("notasLugar")
+        .value
+        .trim();
+
+
+    if (!codigo || !nombre) {
+
+        alert(
+            "Código y nombre son obligatorios."
+        );
+
+        return;
+
+    }
+
+
+    const transaction =
+        db.transaction(
+            ["lugares"],
+            "readwrite"
+        );
+
+    const store =
+        transaction.objectStore(
+            "lugares"
+        );
+
+
+    const nuevoLugar = {
+
+        codigo: codigo.toUpperCase(),
+
+        nombre,
+
+        ubicacion,
+
+        notas
+
+    };
+
+
+    const request =
+        store.add(nuevoLugar);
+
+
+    request.onsuccess = function() {
+
+        limpiarFormularioLugar();
+
+        cargarLugares();
+
+        mostrarPantalla(
+            pantallaInicio
+        );
+
+    };
+
+
+    request.onerror = function() {
+
+        alert(
+            "Ese código ya existe."
+        );
+
+    };
+
+}
+
+
+
+// -----------------------------
+// LIMPIAR FORMULARIO
+// -----------------------------
+
+function limpiarFormularioLugar() {
+
+    document.getElementById(
+        "codigoLugar"
+    ).value = "";
+
+    document.getElementById(
+        "nombreLugar"
+    ).value = "";
+
+    document.getElementById(
+        "ubicacionLugar"
+    ).value = "";
+
+    document.getElementById(
+        "notasLugar"
+    ).value = "";
+
+}
+
+
+
+// -----------------------------
+// CARGAR LUGARES
+// -----------------------------
+
+function cargarLugares() {
+
+    const lista =
+        document.getElementById(
+            "listaLugares"
+        );
+
+    lista.innerHTML = "";
+
+
+    const transaction =
+        db.transaction(
+            ["lugares"],
+            "readonly"
+        );
+
+    const store =
+        transaction.objectStore(
+            "lugares"
+        );
+
+
+    const request =
+        store.getAll();
+
+
+    request.onsuccess = function() {
+
+        const lugares =
+            request.result;
+
+
+        if (lugares.length === 0) {
+
+            lista.innerHTML =
+                '<p class="vacio">Todavía no hay lugares.</p>';
+
+            return;
+
+        }
+
+
+        lugares.forEach(function(lugar) {
+
+            const div =
+                document.createElement(
+                    "div"
+                );
+
+            div.className =
+                "lugar";
+
+
+            div.innerHTML = `
+
+                <strong>
+                    ${lugar.nombre}
+                </strong>
+
+                <br>
+
+                <span class="codigo">
+                    ${lugar.codigo}
+                </span>
+
+                ${
+                    lugar.ubicacion
+                    ? `<br>📍 ${lugar.ubicacion}`
+                    : ""
+                }
+
+            `;
+
+
+            div.addEventListener(
+                "click",
+                function() {
+
+                    abrirLugar(
+                        lugar
+                    );
+
+                }
+            );
+
+
+            lista.appendChild(div);
+
+        });
+
+    };
+
+}
+
+
+
+// -----------------------------
+// ABRIR LUGAR
+// -----------------------------
+
+function abrirLugar(lugar) {
+
+    lugarActual = lugar;
+
+
+    document.getElementById(
+        "tituloLugar"
+    ).textContent =
+        lugar.nombre;
+
+
+    let datos = `
+        <strong>${lugar.codigo}</strong>
+    `;
+
+
+    if (lugar.ubicacion) {
+
+        datos += `
+            <p>
+                📍 ${lugar.ubicacion}
+            </p>
+        `;
+
+    }
+
+
+    if (lugar.notas) {
+
+        datos += `
+            <p>
+                ${lugar.notas}
+            </p>
+        `;
+
+    }
+
+
+    document.getElementById(
+        "datosLugar"
+    ).innerHTML =
+        datos;
+
+
+    cargarElementos();
+
+
+    mostrarPantalla(
+        pantallaLugar
+    );
+
+}
+
+
+
+// -----------------------------
+// AGREGAR ELEMENTO
+// -----------------------------
+
+document
+    .getElementById("btnAgregarElemento")
+    .addEventListener(
+        "click",
+        agregarElemento
+    );
+
+
+function agregarElemento() {
+
+    if (!lugarActual) {
+        return;
+    }
+
+
+    const nombre =
+        document.getElementById(
+            "nombreElemento"
+        )
+        .value
+        .trim();
+
+
+    const cantidad =
+        Number(
+            document.getElementById(
+                "cantidadElemento"
+            ).value
+        );
+
+
+    const notas =
+        document.getElementById(
+            "notasElemento"
+        )
+        .value
+        .trim();
+
+
+    if (!nombre) {
+
+        alert(
+            "Ingresá el nombre del elemento."
+        );
+
+        return;
+
+    }
+
+
+    const transaction =
+        db.transaction(
+            ["elementos"],
+            "readwrite"
+        );
+
+
+    const store =
+        transaction.objectStore(
+            "elementos"
+        );
+
+
+    store.add({
+
+        lugarId:
+            lugarActual.id,
+
+        nombre,
+
+        cantidad,
+
+        notas
+
+    });
+
+
+    transaction.oncomplete =
+        function() {
+
+            document.getElementById(
+                "nombreElemento"
+            ).value = "";
+
+            document.getElementById(
+                "cantidadElemento"
+            ).value = 1;
+
+            document.getElementById(
+                "notasElemento"
+            ).value = "";
+
+
+            cargarElementos();
+
+        };
+
+}
+
+
+
+// -----------------------------
+// CARGAR ELEMENTOS
+// -----------------------------
+
+function cargarElementos() {
+
+    const lista =
+        document.getElementById(
+            "listaElementos"
+        );
+
+
+    lista.innerHTML = "";
+
+
+    const transaction =
+        db.transaction(
+            ["elementos"],
+            "readonly"
+        );
+
+
+    const store =
+        transaction.objectStore(
+            "elementos"
+        );
+
+
+    const index =
+        store.index(
+            "lugarId"
+        );
+
+
+    const request =
+        index.getAll(
+            lugarActual.id
+        );
+
+
+    request.onsuccess =
+        function() {
+
+            const elementos =
+                request.result;
+
+
+            if (elementos.length === 0) {
+
+                lista.innerHTML =
+                    '<p class="vacio">Este lugar está vacío.</p>';
+
+                return;
+
+            }
+
+
+            elementos.forEach(
+                function(elemento) {
+
+                    const div =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    div.className =
+                        "elemento";
+
+
+                    div.innerHTML = `
+
+                        <div>
+
+                            <strong>
+                                ${elemento.nombre}
+                            </strong>
+
+                            ${
+                                elemento.notas
+                                ? `<br><small>${elemento.notas}</small>`
+                                : ""
+                            }
+
+                        </div>
+
+
+                        <div class="cantidad">
+
+                            ${elemento.cantidad}
+
+                        </div>
+
+                    `;
+
+
+                    lista.appendChild(
+                        div
+                    );
+
+                }
+            );
+
+        };
+
+}
+
+
+// -----------------------------
+// GENERAR QR
+// -----------------------------
+
+document
+    .getElementById("btnGenerarQR")
+    .addEventListener(
+        "click",
+        generarQR
+    );
+
+
+function generarQR() {
+
+    if (!lugarActual) {
+        return;
+    }
+
+    const contenedor =
+        document.getElementById(
+            "qrContainer"
+        );
+
+    contenedor.innerHTML = "";
+
+    new QRCode(
+        contenedor,
+        {
+            text: lugarActual.codigo,
+            width: 220,
+            height: 220
+        }
+    );
+
+}
+
+

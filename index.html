@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mi Inventario</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link
+    rel="manifest"
+    href="manifest.json"
+>
+</head>
+
+<body>
+
+<header>
+    <h1>📦 Mi Inventario</h1>
+</header>
+
+<main>
+
+    <!-- PANTALLA PRINCIPAL -->
+    <section id="pantallaInicio">
+
+        <button id="btnNuevoLugar" class="boton-principal">
+            ＋ Nuevo lugar
+        </button>
+
+        <h2>Lugares</h2>
+
+        <div id="listaLugares">
+            <!-- JS carga los lugares acá -->
+        </div>
+
+    </section>
+
+
+    <!-- NUEVO LUGAR -->
+    <section id="pantallaNuevoLugar" class="oculto">
+
+        <h2>Nuevo lugar</h2>
+
+        <label for="codigoLugar">Código</label>
+        <input
+            id="codigoLugar"
+            type="text"
+            placeholder="Ej: CAJA-001"
+        >
+
+        <label for="nombreLugar">Nombre</label>
+        <input
+            id="nombreLugar"
+            type="text"
+            placeholder="Ej: Navidad"
+        >
+
+        <label for="ubicacionLugar">Ubicación</label>
+        <input
+            id="ubicacionLugar"
+            type="text"
+            placeholder="Ej: Altillo"
+        >
+
+        <label for="notasLugar">Notas</label>
+        <textarea
+            id="notasLugar"
+            placeholder="Opcional"
+        ></textarea>
+
+        <button id="btnGuardarLugar" class="boton-principal">
+            Guardar
+        </button>
+
+        <button id="btnCancelarLugar" class="boton-secundario">
+            Cancelar
+        </button>
+
+    </section>
+
+
+    <!-- DETALLE DEL LUGAR -->
+    <section id="pantallaLugar" class="oculto">
+
+        <button id="btnVolver" class="boton-secundario">
+            ← Volver
+        </button>
+
+        <h2 id="tituloLugar"></h2>
+
+        <div id="datosLugar"></div>
+
+        <div id="qrContainer"></div>
+
+<button id="btnGenerarQR" class="boton-secundario">
+    ▣ Mostrar QR
+</button>
+
+        <h3>Contenido</h3>
+
+        <div id="listaElementos"></div>
+
+        <hr>
+
+        <h3>Agregar elemento</h3>
+
+        <label for="nombreElemento">Elemento</label>
+        <input
+            id="nombreElemento"
+            type="text"
+            placeholder="Ej: Luces LED"
+        >
+
+        <label for="cantidadElemento">Cantidad</label>
+        <input
+            id="cantidadElemento"
+            type="number"
+            min="1"
+            value="1"
+        >
+
+        <label for="notasElemento">Notas</label>
+        <input
+            id="notasElemento"
+            type="text"
+            placeholder="Opcional"
+        >
+
+        <button id="btnAgregarElemento" class="boton-principal">
+            ＋ Agregar
+        </button>
+
+    </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="app.js"></script>
+
+<script>
+
+if ("serviceWorker" in navigator) {
+
+    navigator.serviceWorker.register(
+        "service-worker.js"
+    );
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,141 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+}
+
+header {
+    background: #37474f;
+    color: white;
+    padding: 18px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+h2 {
+    margin-top: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.boton-principal {
+    background: #37474f;
+    color: white;
+}
+
+.boton-secundario {
+    background: #ddd;
+    color: #222;
+}
+
+.oculto {
+    display: none;
+}
+
+
+/* TARJETAS DE LUGARES */
+
+.lugar {
+    background: white;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.lugar strong {
+    font-size: 18px;
+}
+
+.codigo {
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* ELEMENTOS */
+
+.elemento {
+    background: white;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cantidad {
+    background: #37474f;
+    color: white;
+
+    min-width: 35px;
+    height: 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+.vacio {
+    color: #777;
+    font-style: italic;
+}
+
+#qrContainer {
+    margin-top: 20px;
+    text-align: center;
+}
+
+#qrContainer img {
+    margin: auto;
+}
