@@ -1,177 +1,260 @@
-let db;
+// =====================================================
+// MI INVENTARIO
+// =====================================================
+
+
+// =====================================================
+// VARIABLES
+// =====================================================
+
+let db = null;
 
 let lugarActual = null;
 
+let lectorQR = null;
 
-// -----------------------------
+
+
+// =====================================================
 // ABRIR BASE DE DATOS
-// -----------------------------
+// =====================================================
 
-const request = indexedDB.open("InventarioQR", 1);
-
-
-request.onupgradeneeded = function(event) {
-
-    db = event.target.result;
-
-    const lugares = db.createObjectStore(
-        "lugares",
-        {
-            keyPath: "id",
-            autoIncrement: true
-        }
-    );
-
-    lugares.createIndex(
-        "codigo",
-        "codigo",
-        {
-            unique: true
-        }
+const requestDB =
+    indexedDB.open(
+        "InventarioQR",
+        1
     );
 
 
-    const elementos = db.createObjectStore(
-        "elementos",
-        {
-            keyPath: "id",
-            autoIncrement: true
-        }
-    );
+requestDB.onupgradeneeded =
+    function (event) {
 
-    elementos.createIndex(
-        "lugarId",
-        "lugarId",
-        {
-            unique: false
-        }
-    );
-
-};
+        db =
+            event.target.result;
 
 
-request.onsuccess = function(event) {
+        // -------------------------
+        // LUGARES
+        // -------------------------
 
-    db = event.target.result;
-
-    cargarLugares();
-
-};
-
-
-request.onerror = function(event) {
-
-    console.error(
-        "Error al abrir la base:",
-        event
-    );
-
-};
+        const lugares =
+            db.createObjectStore(
+                "lugares",
+                {
+                    keyPath: "id",
+                    autoIncrement: true
+                }
+            );
 
 
+        lugares.createIndex(
+            "codigo",
+            "codigo",
+            {
+                unique: true
+            }
+        );
 
-// -----------------------------
-// PANTALLAS
-// -----------------------------
+
+        // -------------------------
+        // ELEMENTOS
+        // -------------------------
+
+        const elementos =
+            db.createObjectStore(
+                "elementos",
+                {
+                    keyPath: "id",
+                    autoIncrement: true
+                }
+            );
+
+
+        elementos.createIndex(
+            "lugarId",
+            "lugarId",
+            {
+                unique: false
+            }
+        );
+
+    };
+
+
+requestDB.onsuccess =
+    function (event) {
+
+        db =
+            event.target.result;
+
+        cargarLugares();
+
+    };
+
+
+requestDB.onerror =
+    function (event) {
+
+        console.error(
+            "Error al abrir IndexedDB:",
+            event
+        );
+
+        alert(
+            "No se pudo abrir la base de datos."
+        );
+
+    };
+
+
+
+// =====================================================
+// REFERENCIAS A PANTALLAS
+// =====================================================
 
 const pantallaInicio =
-    document.getElementById("pantallaInicio");
+    document.getElementById(
+        "pantallaInicio"
+    );
+
 
 const pantallaNuevoLugar =
-    document.getElementById("pantallaNuevoLugar");
+    document.getElementById(
+        "pantallaNuevoLugar"
+    );
+
 
 const pantallaLugar =
-    document.getElementById("pantallaLugar");
+    document.getElementById(
+        "pantallaLugar"
+    );
 
+
+
+// =====================================================
+// CAMBIAR PANTALLA
+// =====================================================
 
 function mostrarPantalla(pantalla) {
 
-    pantallaInicio.classList.add("oculto");
-    pantallaNuevoLugar.classList.add("oculto");
-    pantallaLugar.classList.add("oculto");
+    pantallaInicio
+        .classList
+        .add("oculto");
 
-    pantalla.classList.remove("oculto");
+
+    pantallaNuevoLugar
+        .classList
+        .add("oculto");
+
+
+    pantallaLugar
+        .classList
+        .add("oculto");
+
+
+    pantalla
+        .classList
+        .remove("oculto");
 
 }
 
 
 
-// -----------------------------
-// BOTONES
-// -----------------------------
+// =====================================================
+// NUEVO LUGAR
+// =====================================================
 
 document
-    .getElementById("btnNuevoLugar")
-    .addEventListener("click", function() {
+    .getElementById(
+        "btnNuevoLugar"
+    )
+    .addEventListener(
+        "click",
+        function () {
 
-        mostrarPantalla(
-            pantallaNuevoLugar
-        );
+            limpiarFormularioLugar();
 
-    });
+            mostrarPantalla(
+                pantallaNuevoLugar
+            );
 
+        }
+    );
+
+
+
+// =====================================================
+// CANCELAR NUEVO LUGAR
+// =====================================================
 
 document
-    .getElementById("btnCancelarLugar")
-    .addEventListener("click", function() {
+    .getElementById(
+        "btnCancelarLugar"
+    )
+    .addEventListener(
+        "click",
+        function () {
 
-        mostrarPantalla(
-            pantallaInicio
-        );
+            mostrarPantalla(
+                pantallaInicio
+            );
 
-    });
-
-
-document
-    .getElementById("btnVolver")
-    .addEventListener("click", function() {
-
-        lugarActual = null;
-
-        cargarLugares();
-
-        mostrarPantalla(
-            pantallaInicio
-        );
-
-    });
+        }
+    );
 
 
 
-// -----------------------------
+// =====================================================
 // GUARDAR LUGAR
-// -----------------------------
+// =====================================================
 
 document
-    .getElementById("btnGuardarLugar")
-    .addEventListener("click", guardarLugar);
+    .getElementById(
+        "btnGuardarLugar"
+    )
+    .addEventListener(
+        "click",
+        guardarLugar
+    );
 
 
 function guardarLugar() {
 
     const codigo =
         document
-        .getElementById("codigoLugar")
-        .value
-        .trim();
+            .getElementById(
+                "codigoLugar"
+            )
+            .value
+            .trim()
+            .toUpperCase();
+
 
     const nombre =
         document
-        .getElementById("nombreLugar")
-        .value
-        .trim();
+            .getElementById(
+                "nombreLugar"
+            )
+            .value
+            .trim();
+
 
     const ubicacion =
         document
-        .getElementById("ubicacionLugar")
-        .value
-        .trim();
+            .getElementById(
+                "ubicacionLugar"
+            )
+            .value
+            .trim();
+
 
     const notas =
         document
-        .getElementById("notasLugar")
-        .value
-        .trim();
+            .getElementById(
+                "notasLugar"
+            )
+            .value
+            .trim();
 
 
     if (!codigo || !nombre) {
@@ -191,6 +274,7 @@ function guardarLugar() {
             "readwrite"
         );
 
+
     const store =
         transaction.objectStore(
             "lugares"
@@ -199,75 +283,90 @@ function guardarLugar() {
 
     const nuevoLugar = {
 
-        codigo: codigo.toUpperCase(),
+        codigo: codigo,
 
-        nombre,
+        nombre: nombre,
 
-        ubicacion,
+        ubicacion: ubicacion,
 
-        notas
+        notas: notas
 
     };
 
 
     const request =
-        store.add(nuevoLugar);
-
-
-    request.onsuccess = function() {
-
-        limpiarFormularioLugar();
-
-        cargarLugares();
-
-        mostrarPantalla(
-            pantallaInicio
+        store.add(
+            nuevoLugar
         );
 
-    };
+
+    request.onsuccess =
+        function () {
+
+            limpiarFormularioLugar();
+
+            cargarLugares();
+
+            mostrarPantalla(
+                pantallaInicio
+            );
+
+        };
 
 
-    request.onerror = function() {
+    request.onerror =
+        function () {
 
-        alert(
-            "Ese código ya existe."
-        );
+            alert(
+                "Ese código ya existe."
+            );
 
-    };
+        };
 
 }
 
 
 
-// -----------------------------
+// =====================================================
 // LIMPIAR FORMULARIO
-// -----------------------------
+// =====================================================
 
 function limpiarFormularioLugar() {
 
-    document.getElementById(
-        "codigoLugar"
-    ).value = "";
+    document
+        .getElementById(
+            "codigoLugar"
+        )
+        .value = "";
 
-    document.getElementById(
-        "nombreLugar"
-    ).value = "";
 
-    document.getElementById(
-        "ubicacionLugar"
-    ).value = "";
+    document
+        .getElementById(
+            "nombreLugar"
+        )
+        .value = "";
 
-    document.getElementById(
-        "notasLugar"
-    ).value = "";
+
+    document
+        .getElementById(
+            "ubicacionLugar"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "notasLugar"
+        )
+        .value = "";
 
 }
 
 
 
-// -----------------------------
+// =====================================================
 // CARGAR LUGARES
-// -----------------------------
+// =====================================================
 
 function cargarLugares() {
 
@@ -275,6 +374,7 @@ function cargarLugares() {
         document.getElementById(
             "listaLugares"
         );
+
 
     lista.innerHTML = "";
 
@@ -284,6 +384,7 @@ function cargarLugares() {
             ["lugares"],
             "readonly"
         );
+
 
     const store =
         transaction.objectStore(
@@ -295,122 +396,155 @@ function cargarLugares() {
         store.getAll();
 
 
-    request.onsuccess = function() {
+    request.onsuccess =
+        function () {
 
-        const lugares =
-            request.result;
-
-
-        if (lugares.length === 0) {
-
-            lista.innerHTML =
-                '<p class="vacio">Todavía no hay lugares.</p>';
-
-            return;
-
-        }
+            const lugares =
+                request.result;
 
 
-        lugares.forEach(function(lugar) {
+            if (
+                lugares.length === 0
+            ) {
 
-            const div =
-                document.createElement(
-                    "div"
-                );
+                lista.innerHTML =
+                    `
+                    <p class="vacio">
+                        Todavía no hay lugares.
+                    </p>
+                    `;
 
-            div.className =
-                "lugar";
+                return;
 
-
-            div.innerHTML = `
-
-                <strong>
-                    ${lugar.nombre}
-                </strong>
-
-                <br>
-
-                <span class="codigo">
-                    ${lugar.codigo}
-                </span>
-
-                ${
-                    lugar.ubicacion
-                    ? `<br>📍 ${lugar.ubicacion}`
-                    : ""
-                }
-
-            `;
+            }
 
 
-            div.addEventListener(
-                "click",
-                function() {
+            lugares.forEach(
+                function (lugar) {
 
-                    abrirLugar(
-                        lugar
+                    const div =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    div.className =
+                        "lugar";
+
+
+                    div.innerHTML =
+                        `
+                        <strong>
+                            ${lugar.nombre}
+                        </strong>
+
+                        <br>
+
+                        <span class="codigo">
+                            ${lugar.codigo}
+                        </span>
+
+                        ${
+                            lugar.ubicacion
+                            ?
+                            `
+                            <br>
+                            📍 ${lugar.ubicacion}
+                            `
+                            :
+                            ""
+                        }
+                        `;
+
+
+                    div.addEventListener(
+                        "click",
+                        function () {
+
+                            abrirLugar(
+                                lugar
+                            );
+
+                        }
+                    );
+
+
+                    lista.appendChild(
+                        div
                     );
 
                 }
             );
 
-
-            lista.appendChild(div);
-
-        });
-
-    };
+        };
 
 }
 
 
 
-// -----------------------------
+// =====================================================
 // ABRIR LUGAR
-// -----------------------------
+// =====================================================
 
 function abrirLugar(lugar) {
 
-    lugarActual = lugar;
+    lugarActual =
+        lugar;
 
 
-    document.getElementById(
-        "tituloLugar"
-    ).textContent =
-        lugar.nombre;
+    document
+        .getElementById(
+            "tituloLugar"
+        )
+        .textContent =
+            lugar.nombre;
 
 
-    let datos = `
-        <strong>${lugar.codigo}</strong>
-    `;
+    let datos =
+        `
+        <strong>
+            ${lugar.codigo}
+        </strong>
+        `;
 
 
     if (lugar.ubicacion) {
 
-        datos += `
+        datos +=
+            `
             <p>
                 📍 ${lugar.ubicacion}
             </p>
-        `;
+            `;
 
     }
 
 
     if (lugar.notas) {
 
-        datos += `
+        datos +=
+            `
             <p>
                 ${lugar.notas}
             </p>
-        `;
+            `;
 
     }
 
 
-    document.getElementById(
-        "datosLugar"
-    ).innerHTML =
-        datos;
+    document
+        .getElementById(
+            "datosLugar"
+        )
+        .innerHTML =
+            datos;
+
+
+    document
+        .getElementById(
+            "qrContainer"
+        )
+        .innerHTML = "";
 
 
     cargarElementos();
@@ -424,12 +558,42 @@ function abrirLugar(lugar) {
 
 
 
-// -----------------------------
-// AGREGAR ELEMENTO
-// -----------------------------
+// =====================================================
+// VOLVER
+// =====================================================
 
 document
-    .getElementById("btnAgregarElemento")
+    .getElementById(
+        "btnVolver"
+    )
+    .addEventListener(
+        "click",
+        function () {
+
+            lugarActual =
+                null;
+
+
+            cargarLugares();
+
+
+            mostrarPantalla(
+                pantallaInicio
+            );
+
+        }
+    );
+
+
+
+// =====================================================
+// AGREGAR ELEMENTO
+// =====================================================
+
+document
+    .getElementById(
+        "btnAgregarElemento"
+    )
     .addEventListener(
         "click",
         agregarElemento
@@ -439,38 +603,58 @@ document
 function agregarElemento() {
 
     if (!lugarActual) {
+
         return;
+
     }
 
 
     const nombre =
-        document.getElementById(
-            "nombreElemento"
-        )
-        .value
-        .trim();
+        document
+            .getElementById(
+                "nombreElemento"
+            )
+            .value
+            .trim();
 
 
     const cantidad =
         Number(
-            document.getElementById(
-                "cantidadElemento"
-            ).value
+            document
+                .getElementById(
+                    "cantidadElemento"
+                )
+                .value
         );
 
 
     const notas =
-        document.getElementById(
-            "notasElemento"
-        )
-        .value
-        .trim();
+        document
+            .getElementById(
+                "notasElemento"
+            )
+            .value
+            .trim();
 
 
     if (!nombre) {
 
         alert(
             "Ingresá el nombre del elemento."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !cantidad ||
+        cantidad < 1
+    ) {
+
+        alert(
+            "La cantidad debe ser mayor que 0."
         );
 
         return;
@@ -496,29 +680,40 @@ function agregarElemento() {
         lugarId:
             lugarActual.id,
 
-        nombre,
+        nombre:
+            nombre,
 
-        cantidad,
+        cantidad:
+            cantidad,
 
-        notas
+        notas:
+            notas
 
     });
 
 
     transaction.oncomplete =
-        function() {
+        function () {
 
-            document.getElementById(
-                "nombreElemento"
-            ).value = "";
+            document
+                .getElementById(
+                    "nombreElemento"
+                )
+                .value = "";
 
-            document.getElementById(
-                "cantidadElemento"
-            ).value = 1;
 
-            document.getElementById(
-                "notasElemento"
-            ).value = "";
+            document
+                .getElementById(
+                    "cantidadElemento"
+                )
+                .value = 1;
+
+
+            document
+                .getElementById(
+                    "notasElemento"
+                )
+                .value = "";
 
 
             cargarElementos();
@@ -529,9 +724,9 @@ function agregarElemento() {
 
 
 
-// -----------------------------
+// =====================================================
 // CARGAR ELEMENTOS
-// -----------------------------
+// =====================================================
 
 function cargarElementos() {
 
@@ -570,16 +765,22 @@ function cargarElementos() {
 
 
     request.onsuccess =
-        function() {
+        function () {
 
             const elementos =
                 request.result;
 
 
-            if (elementos.length === 0) {
+            if (
+                elementos.length === 0
+            ) {
 
                 lista.innerHTML =
-                    '<p class="vacio">Este lugar está vacío.</p>';
+                    `
+                    <p class="vacio">
+                        Este lugar está vacío.
+                    </p>
+                    `;
 
                 return;
 
@@ -587,7 +788,7 @@ function cargarElementos() {
 
 
             elementos.forEach(
-                function(elemento) {
+                function (elemento) {
 
                     const div =
                         document.createElement(
@@ -599,8 +800,8 @@ function cargarElementos() {
                         "elemento";
 
 
-                    div.innerHTML = `
-
+                    div.innerHTML =
+                        `
                         <div>
 
                             <strong>
@@ -609,20 +810,24 @@ function cargarElementos() {
 
                             ${
                                 elemento.notas
-                                ? `<br><small>${elemento.notas}</small>`
-                                : ""
+                                ?
+                                `
+                                <br>
+                                <small>
+                                    ${elemento.notas}
+                                </small>
+                                `
+                                :
+                                ""
                             }
 
                         </div>
 
 
                         <div class="cantidad">
-
                             ${elemento.cantidad}
-
                         </div>
-
-                    `;
+                        `;
 
 
                     lista.appendChild(
@@ -637,12 +842,15 @@ function cargarElementos() {
 }
 
 
-// -----------------------------
+
+// =====================================================
 // GENERAR QR
-// -----------------------------
+// =====================================================
 
 document
-    .getElementById("btnGenerarQR")
+    .getElementById(
+        "btnGenerarQR"
+    )
     .addEventListener(
         "click",
         generarQR
@@ -652,25 +860,281 @@ document
 function generarQR() {
 
     if (!lugarActual) {
+
         return;
+
     }
+
 
     const contenedor =
         document.getElementById(
             "qrContainer"
         );
 
+
     contenedor.innerHTML = "";
+
 
     new QRCode(
         contenedor,
         {
-            text: lugarActual.codigo,
-            width: 220,
-            height: 220
+            text:
+                lugarActual.codigo,
+
+            width:
+                220,
+
+            height:
+                220
         }
+    );
+
+
+    const texto =
+        document.createElement(
+            "p"
+        );
+
+
+    texto.textContent =
+        lugarActual.codigo;
+
+
+    contenedor.appendChild(
+        texto
     );
 
 }
 
 
+
+// =====================================================
+// ESCANEAR QR
+// =====================================================
+
+document
+    .getElementById(
+        "btnEscanearQR"
+    )
+    .addEventListener(
+        "click",
+        iniciarLectorQR
+    );
+
+
+
+document
+    .getElementById(
+        "btnCerrarLector"
+    )
+    .addEventListener(
+        "click",
+        detenerLectorQR
+    );
+
+
+
+function iniciarLectorQR() {
+
+    document
+        .getElementById(
+            "lectorQR"
+        )
+        .classList
+        .remove("oculto");
+
+
+    lectorQR =
+        new Html5Qrcode(
+            "qr-reader"
+        );
+
+
+    lectorQR
+        .start(
+
+            {
+                facingMode:
+                    "environment"
+            },
+
+            {
+                fps: 10,
+
+                qrbox: {
+                    width: 250,
+                    height: 250
+                }
+
+            },
+
+            function (codigo) {
+
+                detenerLectorQR();
+
+                buscarLugarPorCodigo(
+                    codigo
+                );
+
+            },
+
+            function (error) {
+
+                // No hacemos nada.
+                // Es normal que el lector
+                // genere errores mientras busca.
+
+            }
+
+        )
+        .catch(
+            function (error) {
+
+                console.error(
+                    "Error iniciando cámara:",
+                    error
+                );
+
+
+                alert(
+                    "No se pudo acceder a la cámara."
+                );
+
+
+                detenerLectorQR();
+
+            }
+        );
+
+}
+
+
+
+// =====================================================
+// DETENER LECTOR
+// =====================================================
+
+function detenerLectorQR() {
+
+    const lector =
+        lectorQR;
+
+
+    lectorQR =
+        null;
+
+
+    document
+        .getElementById(
+            "lectorQR"
+        )
+        .classList
+        .add("oculto");
+
+
+    if (!lector) {
+
+        return;
+
+    }
+
+
+    lector
+        .stop()
+        .then(
+            function () {
+
+                lector.clear();
+
+            }
+        )
+        .catch(
+            function (error) {
+
+                console.error(
+                    "Error cerrando lector:",
+                    error
+                );
+
+            }
+        );
+
+}
+
+
+
+// =====================================================
+// BUSCAR LUGAR POR CÓDIGO
+// =====================================================
+
+function buscarLugarPorCodigo(
+    codigo
+) {
+
+    codigo =
+        codigo
+            .trim()
+            .toUpperCase();
+
+
+    const transaction =
+        db.transaction(
+            ["lugares"],
+            "readonly"
+        );
+
+
+    const store =
+        transaction.objectStore(
+            "lugares"
+        );
+
+
+    const index =
+        store.index(
+            "codigo"
+        );
+
+
+    const request =
+        index.get(
+            codigo
+        );
+
+
+    request.onsuccess =
+        function () {
+
+            const lugar =
+                request.result;
+
+
+            if (!lugar) {
+
+                alert(
+                    "No encontré ningún lugar con el código: "
+                    + codigo
+                );
+
+                return;
+
+            }
+
+
+            abrirLugar(
+                lugar
+            );
+
+        };
+
+
+    request.onerror =
+        function () {
+
+            alert(
+                "Ocurrió un error buscando el lugar."
+            );
+
+        };
+
+}

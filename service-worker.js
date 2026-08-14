@@ -1,27 +1,39 @@
 const CACHE_NAME = "inventario-qr-v1";
 
+
 const ARCHIVOS = [
+
     "./",
+
     "./index.html",
+
     "./style.css",
-    "./app.js"
+
+    "./app.js",
+
+    "./manifest.json"
+
 ];
+
 
 
 self.addEventListener(
     "install",
-    event => {
+    function (event) {
 
         event.waitUntil(
 
-            caches.open(CACHE_NAME)
-                .then(cache => {
+            caches
+                .open(CACHE_NAME)
+                .then(
+                    function (cache) {
 
-                    return cache.addAll(
-                        ARCHIVOS
-                    );
+                        return cache.addAll(
+                            ARCHIVOS
+                        );
 
-                })
+                    }
+                )
 
         );
 
@@ -29,19 +41,67 @@ self.addEventListener(
 );
 
 
+
+self.addEventListener(
+    "activate",
+    function (event) {
+
+        event.waitUntil(
+
+            caches
+                .keys()
+                .then(
+                    function (nombres) {
+
+                        return Promise.all(
+
+                            nombres
+                                .filter(
+                                    function (nombre) {
+
+                                        return nombre !==
+                                            CACHE_NAME;
+
+                                    }
+                                )
+                                .map(
+                                    function (nombre) {
+
+                                        return caches.delete(
+                                            nombre
+                                        );
+
+                                    }
+                                )
+
+                        );
+
+                    }
+                )
+
+        );
+
+    }
+);
+
+
+
 self.addEventListener(
     "fetch",
-    event => {
+    function (event) {
 
         event.respondWith(
 
-            caches.match(event.request)
-                .then(response => {
+            caches
+                .match(event.request)
+                .then(
+                    function (respuesta) {
 
-                    return response ||
-                        fetch(event.request);
+                        return respuesta ||
+                            fetch(event.request);
 
-                })
+                    }
+                )
 
         );
 

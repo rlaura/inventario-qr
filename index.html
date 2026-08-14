@@ -1,118 +1,244 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="theme-color"
+        content="#37474f"
+    >
 
     <title>Mi Inventario</title>
 
-    <link rel="stylesheet" href="style.css">
+    <!-- PWA -->
     <link
-    rel="manifest"
-    href="manifest.json"
->
+        rel="manifest"
+        href="manifest.json"
+    >
+
+    <!-- Librería para generar y leer QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
 </head>
+
 
 <body>
 
 <header>
+
     <h1>📦 Mi Inventario</h1>
+
 </header>
+
 
 <main>
 
-    <!-- PANTALLA PRINCIPAL -->
+
+    <!-- ========================= -->
+    <!-- PANTALLA INICIO -->
+    <!-- ========================= -->
+
     <section id="pantallaInicio">
 
-        <button id="btnNuevoLugar" class="boton-principal">
+        <button
+            id="btnEscanearQR"
+            class="boton-principal boton-grande"
+        >
+            📷 Escanear QR
+        </button>
+
+
+        <!-- LECTOR QR -->
+
+        <div
+            id="lectorQR"
+            class="oculto"
+        >
+
+            <div id="qr-reader"></div>
+
+            <button
+                id="btnCerrarLector"
+                class="boton-secundario"
+            >
+                Cancelar
+            </button>
+
+        </div>
+
+
+        <button
+            id="btnNuevoLugar"
+            class="boton-principal"
+        >
             ＋ Nuevo lugar
         </button>
 
+
         <h2>Lugares</h2>
 
+
         <div id="listaLugares">
-            <!-- JS carga los lugares acá -->
+
+            <!-- JavaScript carga los lugares -->
+
         </div>
 
     </section>
 
 
+
+    <!-- ========================= -->
     <!-- NUEVO LUGAR -->
-    <section id="pantallaNuevoLugar" class="oculto">
+    <!-- ========================= -->
+
+    <section
+        id="pantallaNuevoLugar"
+        class="oculto"
+    >
+
+        <button
+            id="btnCancelarLugar"
+            class="boton-secundario"
+        >
+            ← Volver
+        </button>
+
 
         <h2>Nuevo lugar</h2>
 
-        <label for="codigoLugar">Código</label>
+
+        <label for="codigoLugar">
+            Código
+        </label>
+
         <input
             id="codigoLugar"
             type="text"
             placeholder="Ej: CAJA-001"
         >
 
-        <label for="nombreLugar">Nombre</label>
+
+        <label for="nombreLugar">
+            Nombre
+        </label>
+
         <input
             id="nombreLugar"
             type="text"
             placeholder="Ej: Navidad"
         >
 
-        <label for="ubicacionLugar">Ubicación</label>
+
+        <label for="ubicacionLugar">
+            Ubicación
+        </label>
+
         <input
             id="ubicacionLugar"
             type="text"
             placeholder="Ej: Altillo"
         >
 
-        <label for="notasLugar">Notas</label>
+
+        <label for="notasLugar">
+            Notas
+        </label>
+
         <textarea
             id="notasLugar"
             placeholder="Opcional"
         ></textarea>
 
-        <button id="btnGuardarLugar" class="boton-principal">
-            Guardar
-        </button>
 
-        <button id="btnCancelarLugar" class="boton-secundario">
-            Cancelar
+        <button
+            id="btnGuardarLugar"
+            class="boton-principal"
+        >
+            Guardar lugar
         </button>
 
     </section>
 
 
-    <!-- DETALLE DEL LUGAR -->
-    <section id="pantallaLugar" class="oculto">
 
-        <button id="btnVolver" class="boton-secundario">
+    <!-- ========================= -->
+    <!-- DETALLE DEL LUGAR -->
+    <!-- ========================= -->
+
+    <section
+        id="pantallaLugar"
+        class="oculto"
+    >
+
+        <button
+            id="btnVolver"
+            class="boton-secundario"
+        >
             ← Volver
         </button>
 
+
         <h2 id="tituloLugar"></h2>
+
 
         <div id="datosLugar"></div>
 
+
+        <!-- QR -->
+
+        <button
+            id="btnGenerarQR"
+            class="boton-secundario"
+        >
+            ▣ Mostrar QR
+        </button>
+
+
         <div id="qrContainer"></div>
 
-<button id="btnGenerarQR" class="boton-secundario">
-    ▣ Mostrar QR
-</button>
 
         <h3>Contenido</h3>
 
+
         <div id="listaElementos"></div>
+
 
         <hr>
 
+
         <h3>Agregar elemento</h3>
 
-        <label for="nombreElemento">Elemento</label>
+
+        <label for="nombreElemento">
+            Elemento
+        </label>
+
         <input
             id="nombreElemento"
             type="text"
             placeholder="Ej: Luces LED"
         >
 
-        <label for="cantidadElemento">Cantidad</label>
+
+        <label for="cantidadElemento">
+            Cantidad
+        </label>
+
         <input
             id="cantidadElemento"
             type="number"
@@ -120,35 +246,56 @@
             value="1"
         >
 
-        <label for="notasElemento">Notas</label>
+
+        <label for="notasElemento">
+            Notas
+        </label>
+
         <input
             id="notasElemento"
             type="text"
             placeholder="Opcional"
         >
 
-        <button id="btnAgregarElemento" class="boton-principal">
-            ＋ Agregar
+
+        <button
+            id="btnAgregarElemento"
+            class="boton-principal"
+        >
+            ＋ Agregar elemento
         </button>
 
     </section>
 
+
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <script src="app.js"></script>
+
+
+<!-- Registrar PWA -->
 
 <script>
 
 if ("serviceWorker" in navigator) {
 
-    navigator.serviceWorker.register(
-        "service-worker.js"
+    window.addEventListener(
+        "load",
+        function () {
+
+            navigator.serviceWorker.register(
+                "service-worker.js"
+            );
+
+        }
     );
 
 }
 
 </script>
 
+
 </body>
+
 </html>
