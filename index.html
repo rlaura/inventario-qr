@@ -98,6 +98,12 @@
 
         </div>
 
+    <button
+        id="btnConfiguracion"
+        class="boton-secundario"
+    >
+        ⚙️ Configuración
+    </button>
     </section>
 
 
@@ -267,6 +273,64 @@
 
     </section>
 
+<!-- ========================= -->
+<!-- CONFIGURACIÓN -->
+<!-- ========================= -->
+
+<section
+    id="pantallaConfiguracion"
+    class="oculto"
+>
+
+    <button
+        id="btnVolverConfiguracion"
+        class="boton-secundario"
+    >
+        ← Volver
+    </button>
+
+    <h2>⚙️ Configuración</h2>
+
+    <h3>💾 Copia de seguridad</h3>
+
+    <p>
+        Guardá una copia de tu inventario
+        para poder recuperarlo si cambiás
+        de teléfono o se borran los datos.
+    </p>
+
+    <button
+        id="btnExportar"
+        class="boton-principal"
+    >
+        📤 Exportar inventario
+    </button>
+
+    <label
+        for="inputImportar"
+        class="boton-secundario"
+        style="display:block; text-align:center; margin-top:15px; cursor:pointer;"
+    >
+        📥 Importar inventario
+    </label>
+
+    <input
+        id="inputImportar"
+        type="file"
+        accept=".json,application/json"
+        class="oculto"
+    >
+
+    <hr>
+
+    <h3>ℹ️ Información</h3>
+
+    <p>
+        Los datos se almacenan localmente
+        en este dispositivo.
+    </p>
+
+</section>
 
 </main>
 

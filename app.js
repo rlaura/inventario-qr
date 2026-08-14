@@ -129,6 +129,11 @@ const pantallaLugar =
         "pantallaLugar"
     );
 
+const pantallaConfiguracion =
+document.getElementById(
+    "pantallaConfiguracion"
+);
+
 
 
 // =====================================================
@@ -141,24 +146,22 @@ function mostrarPantalla(pantalla) {
         .classList
         .add("oculto");
 
-
     pantallaNuevoLugar
         .classList
         .add("oculto");
-
 
     pantallaLugar
         .classList
         .add("oculto");
 
+    pantallaConfiguracion
+        .classList
+        .add("oculto");
 
     pantalla
         .classList
         .remove("oculto");
-
 }
-
-
 
 // =====================================================
 // NUEVO LUGAR
@@ -1138,3 +1141,368 @@ function buscarLugarPorCodigo(
         };
 
 }
+
+
+// =====================================================
+// CONFIGURACIÓN
+// =====================================================
+
+document
+    .getElementById("btnConfiguracion")
+    .addEventListener(
+        "click",
+        function () {
+
+            mostrarPantalla(
+                pantallaConfiguracion
+            );
+
+        }
+    );
+
+
+document
+    .getElementById("btnVolverConfiguracion")
+    .addEventListener(
+        "click",
+        function () {
+
+            cargarLugares();
+
+            mostrarPantalla(
+                pantallaInicio
+            );
+
+        }
+    );
+
+    // =====================================================
+// EXPORTAR INVENTARIO
+// =====================================================
+
+document
+    .getElementById("btnExportar")
+    .addEventListener(
+        "click",
+        exportarInventario
+    );
+
+
+async function exportarInventario() {
+
+    const transaction =
+        db.transaction(
+            ["lugares", "elementos"],
+            "readonly"
+        );
+
+
+    const lugaresStore =
+        transaction.objectStore(
+            "lugares"
+        );
+
+
+    const elementosStore =
+        transaction.objectStore(
+            "elementos"
+        );
+
+
+    const lugaresRequest =
+        lugaresStore.getAll();
+
+
+    const elementosRequest =
+        elementosStore.getAll();
+
+
+    lugaresRequest.onsuccess =
+        function () {
+
+            elementosRequest.onsuccess =
+                function () {
+
+                    const backup = {
+
+                        version: 1,
+
+                        fecha:
+                            new Date()
+                                .toISOString(),
+
+                        lugares:
+                            lugaresRequest.result,
+
+                        elementos:
+                            elementosRequest.result
+
+                    };
+
+
+                    const contenido =
+                        JSON.stringify(
+                            backup,
+                            null,
+                            2
+                        );
+
+
+                    const blob =
+                        new Blob(
+                            [contenido],
+                            {
+                                type:
+                                    "application/json"
+                            }
+                        );
+
+
+                    const url =
+                        URL.createObjectURL(
+                            blob
+                        );
+
+
+                    const enlace =
+                        document.createElement(
+                            "a"
+                        );
+
+
+                    const fecha =
+                        new Date()
+                            .toISOString()
+                            .slice(
+                                0,
+                                10
+                            );
+
+
+                    enlace.href =
+                        url;
+
+
+                    enlace.download =
+                        `inventario-backup-${fecha}.json`;
+
+
+                    enlace.click();
+
+
+                    URL.revokeObjectURL(
+                        url
+                    );
+
+
+                    alert(
+                        "Backup creado correctamente."
+                    );
+
+                };
+
+        };
+
+}
+
+
+// =====================================================
+// IMPORTAR INVENTARIO
+// =====================================================
+
+document
+    .getElementById("inputImportar")
+    .addEventListener(
+        "change",
+        importarInventario
+    );
+
+
+function importarInventario(event) {
+
+    const archivo =
+        event.target.files[0];
+
+
+    if (!archivo) {
+
+        return;
+
+    }
+
+
+    const lector =
+        new FileReader();
+
+
+    lector.onload =
+        function (evento) {
+
+            try {
+
+                const backup =
+                    JSON.parse(
+                        evento.target.result
+                    );
+
+
+                if (
+                    !backup.lugares ||
+                    !backup.elementos
+                ) {
+
+                    throw new Error(
+                        "Archivo inválido."
+                    );
+
+                }
+
+
+                const confirmar =
+                    confirm(
+                        "⚠️ Importar el backup reemplazará el inventario actual. ¿Continuar?"
+                    );
+
+
+                if (!confirmar) {
+
+                    event.target.value =
+                        "";
+
+                    return;
+
+                }
+
+
+                restaurarBackup(
+                    backup
+                );
+
+
+            }
+            catch (error) {
+
+                console.error(
+                    error
+                );
+
+
+                alert(
+                    "El archivo no parece ser un backup válido."
+                );
+
+            }
+
+
+            event.target.value =
+                "";
+
+        };
+
+
+    lector.readAsText(
+        archivo
+    );
+
+}
+
+
+
+// =====================================================
+// RESTAURAR BACKUP
+// =====================================================
+
+function restaurarBackup(backup) {
+
+    const transaction =
+        db.transaction(
+            ["lugares", "elementos"],
+            "readwrite"
+        );
+
+
+    const lugaresStore =
+        transaction.objectStore(
+            "lugares"
+        );
+
+
+    const elementosStore =
+        transaction.objectStore(
+            "elementos"
+        );
+
+
+    // Borrar datos actuales
+
+    lugaresStore.clear();
+
+    elementosStore.clear();
+
+
+    transaction.oncomplete =
+        function () {
+
+            const nuevaTransaction =
+                db.transaction(
+                    ["lugares", "elementos"],
+                    "readwrite"
+                );
+
+
+            const nuevosLugares =
+                nuevaTransaction.objectStore(
+                    "lugares"
+                );
+
+
+            const nuevosElementos =
+                nuevaTransaction.objectStore(
+                    "elementos"
+                );
+
+
+            backup.lugares.forEach(
+                function (lugar) {
+
+                    nuevosLugares.put(
+                        lugar
+                    );
+
+                }
+            );
+
+
+            backup.elementos.forEach(
+                function (elemento) {
+
+                    nuevosElementos.put(
+                        elemento
+                    );
+
+                }
+            );
+
+
+            nuevaTransaction.oncomplete =
+                function () {
+
+                    alert(
+                        "Inventario restaurado correctamente."
+                    );
+
+
+                    cargarLugares();
+
+
+                    mostrarPantalla(
+                        pantallaInicio
+                    );
+
+                };
+
+        };
+
+}
+
+
